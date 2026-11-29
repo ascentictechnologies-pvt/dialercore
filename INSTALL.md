@@ -128,8 +128,8 @@ Add `--verbose` to watch every command and its output as it runs (it is always i
 `/var/log/dialcore-installer.log`).
 
 1. **Questions.** Only three: the domain name, an administrator e-mail and the business time zone
-   (e.g. `Asia/Kolkata`; Enter keeps the server's). The server clock follows that zone; DialCore itself
-   keeps UTC and shows each user times in their own zone. Then
+   (e.g. `Asia/Kolkata`; Enter keeps the server's). The server clock follows that zone, and DialCore
+   keeps its stored times in it too (reports still show each user times in their own zone). Then
    "Change advanced settings?": press Enter (No) and everything else is detected, generated or
    left at its standard value. Answer `y` only to change any of these (Enter keeps the value in
    `[brackets]`):
