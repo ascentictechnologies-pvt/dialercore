@@ -68,14 +68,22 @@ eval "$(grep -E '^(ID|VERSION_ID|PRETTY_NAME)=' /etc/os-release 2>/dev/null)" &&
 if [[ "$ACTION" == install || "$ACTION" == resume || "$ACTION" == upgrade ]]; then
   case "${ID:-unknown} ${VERSION_ID:-}" in
     "ubuntu 20.04"|"ubuntu 22.04"|"ubuntu 24.04"|"ubuntu 26.04"|"debian 11"|"debian 12") ;;
+    rhel\ 9*|rhel\ 10*|rocky\ 9*|rocky\ 10*|almalinux\ 9*|almalinux\ 10*)
+      # Red Hat support is a preview (not yet tested on a real server): off unless asked for.
+      [[ "${DIALCORE_ALLOW_RHEL:-0}" == 1 ]] || die "this server runs ${ID} ${VERSION_ID:-}; Red Hat Enterprise Linux, Rocky Linux and AlmaLinux support is a preview, not yet tested: set DIALCORE_ALLOW_RHEL=1 to try it on a test server" ;;
     *) die "this server runs ${ID:-unknown} ${VERSION_ID:-}; DialCore installs on Ubuntu 20.04, 22.04, 24.04 or 26.04, or Debian 11 or 12" ;;
   esac
   ARCH=$(dpkg --print-architecture 2>/dev/null || uname -m)
+  case "$ARCH" in x86_64) ARCH=amd64 ;; aarch64) ARCH=arm64 ;; esac
   [[ "$ARCH" == amd64 || "$ARCH" == arm64 ]] || die "this server is $ARCH; DialCore installs on amd64 (x86_64) or arm64"
   say "server: ${PRETTY_NAME:-$ID $VERSION_ID} ($ARCH), supported"
 fi
 for t in curl tar sha256sum getent; do
-  command -v "$t" >/dev/null || { say "installing $t"; apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq curl tar coreutils ca-certificates >/dev/null; break; }
+  command -v "$t" >/dev/null || {
+    say "installing $t"
+    if command -v dnf >/dev/null; then dnf install -y -q tar coreutils ca-certificates glibc-common >/dev/null
+    else apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq curl tar coreutils ca-certificates >/dev/null; fi
+    break; }
 done
 if [[ -n "$EXTRA_ANSWERS" && ! -f "$EXTRA_ANSWERS" ]]; then die "answers file not found: $EXTRA_ANSWERS"; fi
 
