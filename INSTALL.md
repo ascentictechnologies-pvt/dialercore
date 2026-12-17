@@ -208,7 +208,8 @@ sudo ./dialcore-install.sh upgrade
 4. Kamailio and Asterisk get a small systemd addition (`/etc/systemd/system/<service>.service.d/10-dialcore-database.conf`):
    they wait for PostgreSQL before starting and restart on their own if they stop. Without it, an automatic Ubuntu
    update that restarts PostgreSQL could leave Kamailio down (agents' softphones can't register).
-5. The database repair runs (missing Kamailio tables, database access for Asterisk and Kamailio).
+5. The database repair runs (missing Kamailio tables, database access for Asterisk and Kamailio). It does not restart
+   the API again: the API restarts once per upgrade, so signed-in agents reconnect once (a few seconds, session kept).
 
 **Not changed:** `dialcore.env` (keys, passwords, settings), nginx, the Asterisk and Kamailio configuration,
 certificates and the saved answers. The end of the run prints how to go back to the previous version.
